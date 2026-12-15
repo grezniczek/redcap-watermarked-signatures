@@ -1140,7 +1140,8 @@ class WatermarkedSignaturesExternalModule extends \ExternalModules\AbstractExter
 				"nonce" => ReferenceGenerator::nonce(),
 				"purpose" => "signature"
 			);
-			$envelopes[$field] = $signer->sign($payload);
+			// Escape only the base64url token, leaving the inline JSON syntax intact.
+			$envelopes[$field] = $this->escape($signer->sign($payload));
 		}
 
 		$config = json_encode(

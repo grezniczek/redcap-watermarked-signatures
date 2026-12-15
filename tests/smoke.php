@@ -11,6 +11,7 @@ require_once __DIR__ . '/../classes/Crypto/Anchor.php';
 require_once __DIR__ . '/../classes/Watermark/Renderer.php';
 
 use DE\RUB\WatermarkedSignaturesExternalModule\Crypto\Anchor;
+use DE\RUB\WatermarkedSignaturesExternalModule\Crypto\Base64Url;
 use DE\RUB\WatermarkedSignaturesExternalModule\Crypto\CanonicalJson;
 use DE\RUB\WatermarkedSignaturesExternalModule\Crypto\EnvelopeSigner;
 use DE\RUB\WatermarkedSignaturesExternalModule\Crypto\ReferenceGenerator;
@@ -84,6 +85,11 @@ assertTrue(
     CanonicalJson::encode(array('z' => 1, 'a' => array('d' => 4, 'b' => 2))) === '{"a":{"b":2,"d":4},"z":1}',
     'Canonical JSON ordering failed.'
 );
+
+$allBytes = implode('', array_map('chr', range(0, 255)));
+$encodedBytes = Base64Url::encode($allBytes);
+assertTrue(preg_match('/^[A-Za-z0-9_-]+$/D', $encodedBytes) === 1, 'Unexpected character in unpadded base64url output.');
+assertTrue(Base64Url::decode($encodedBytes) === $allBytes, 'Base64url binary round trip failed.');
 
 $signer = new EnvelopeSigner(str_repeat('k', 32));
 $payload = array(
