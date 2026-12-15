@@ -433,7 +433,11 @@ projectUiAssert(strpos($moduleSource, "js/online-designer-action-tag-audit.js") 
 projectUiAssert(strpos($onlineDesignerAuditScriptSource, 'draggablecontainer_parent') !== false && strpos($onlineDesignerAuditScriptSource, 'forms_surveys') !== false, 'Online Designer action-tag audit is not injected at the correct location for field and overview views.');
 projectUiAssert(strpos($settingsPageSource, 'save_project_settings') !== false, 'Project settings page does not save through the module API.');
 projectUiAssert(strpos($settingsPageSource, "header('Location: '") !== false && strpos($settingsPageSource, 'true, 303') !== false, 'Project settings page does not redirect after a successful save.');
-projectUiAssert(strpos($settingsPageSource, 'sigwm_settings_saved') !== false, 'Project settings page does not preserve its success message after redirecting.');
+projectUiAssert(
+    strpos($settingsPageSource, "\$module->getUrl('pages/project-settings.php?sigwm_settings_saved=1')") !== false
+    && strpos($settingsPageSource, 'REQUEST_URI') === false,
+    'The save redirect must use the framework settings URL with the success flag and ignore the request URI.'
+);
 projectUiAssert(strpos($settingsPageSource, 'redcap_csrf_token') !== false, 'Project settings form is missing the REDCap CSRF token.');
 projectUiAssert(strpos($settingsPageSource, 'enctype="multipart/form-data"') !== false, 'Project settings form cannot upload custom images.');
 projectUiAssert(strpos($settingsPageSource, 'accept="image/png,.png"') !== false, 'Project settings form does not restrict custom uploads to PNG files.');
