@@ -501,11 +501,13 @@ class WatermarkedSignaturesExternalModule extends \ExternalModules\AbstractExter
 				);
 			$this->framework->setProjectSetting("unbound-upload-retention-days", (string) $retentionDays, $projectId);
 			$this->framework->setProjectSetting("public-project-reference", $projectReference, $projectId);
-			$this->framework->setProjectSetting("background-image-mode", $backgroundMode, $projectId);
 			$this->framework->setProjectSetting("background-image-rotation", (string) $backgroundRotation, $projectId);
+			// Keep an image reference available whenever custom mode is active, even if a later write fails.
 			if ($newEdocId !== null) {
 				$this->framework->setProjectSetting("custom-background-image", (string) $newEdocId, $projectId);
-			} elseif ($removeCustomImage) {
+			}
+			$this->framework->setProjectSetting("background-image-mode", $backgroundMode, $projectId);
+			if ($removeCustomImage) {
 				$this->framework->removeProjectSetting("custom-background-image", $projectId);
 			}
 
