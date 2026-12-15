@@ -234,6 +234,7 @@ namespace DE\RUB\WatermarkedSignaturesExternalModule\Tests {
     class FakeFramework
     {
         public $module;
+        public $backgroundWrites = array();
 
         public function getUrl($file)
         {
@@ -251,6 +252,9 @@ namespace DE\RUB\WatermarkedSignaturesExternalModule\Tests {
         public function setProjectSetting($key, $value, $projectId = null)
         {
             if ($this->module !== null) {
+                if (in_array($key, array('custom-background-image', 'background-image-mode'), true)) {
+                    $this->backgroundWrites[] = $key;
+                }
                 $this->module->projectSettings[$key] = $value;
             }
         }
@@ -258,6 +262,7 @@ namespace DE\RUB\WatermarkedSignaturesExternalModule\Tests {
         public function removeProjectSetting($key, $projectId = null)
         {
             if ($this->module !== null) {
+                $this->backgroundWrites[] = $key;
                 unset($this->module->projectSettings[$key]);
             }
         }
@@ -669,6 +674,10 @@ namespace DE\RUB\WatermarkedSignaturesExternalModule\Tests {
             unlink($temporaryUpload);
         }
     }
+    moduleAssert(
+        $projectSettingsModule->framework->backgroundWrites === array('custom-background-image', 'background-image-mode'),
+        'The custom image reference must be saved before enabling custom mode.'
+    );
     moduleAssert($savedSettings['ok'], 'Custom project settings could not save a normalized custom image.');
     moduleAssert($projectSettingsModule->projectSettings['unbound-upload-retention-days'] === '17', 'Custom project settings did not persist retention.');
     moduleAssert($projectSettingsModule->projectSettings['public-project-reference'] === 'SIGWM-TEST', 'Custom project settings did not persist the public project reference.');
@@ -733,6 +742,8 @@ namespace DE\RUB\WatermarkedSignaturesExternalModule\Tests {
     moduleAssert($redcapSettings['state']['custom_image']['available'], 'Retained custom image became unavailable after selecting the REDCap logo.');
     $replacementUpload = tempnam(sys_get_temp_dir(), 'sigwm-test-');
     moduleAssert($replacementUpload !== false && file_put_contents($replacementUpload, $largeBackgroundPng) === strlen($largeBackgroundPng), 'Could not prepare a conflicting custom-image replacement upload.');
+    $projectSettingsModule->projectSettings['background-image-mode'] = 'custom';
+    $projectSettingsModule->framework->backgroundWrites = array();
     $edocIdBeforeRemoval = Files::$nextEdocId;
     try {
         $removedImageSettings = $projectSettingsModule->save_project_settings(123, array(
@@ -753,6 +764,10 @@ namespace DE\RUB\WatermarkedSignaturesExternalModule\Tests {
         }
     }
     moduleAssert($removedImageSettings['ok'], 'Custom project settings could not remove the stored custom image.');
+    moduleAssert(
+        $projectSettingsModule->framework->backgroundWrites === array('background-image-mode', 'custom-background-image'),
+        'Custom mode must be disabled before removing the image reference.'
+    );
     moduleAssert(!isset($projectSettingsModule->projectSettings['custom-background-image']), 'Removing the custom image did not clear its project setting.');
     moduleAssert(!$removedImageSettings['state']['custom_image']['available'], 'Removed custom image remained available to the module.');
     moduleAssert(Files::$nextEdocId === $edocIdBeforeRemoval, 'An explicitly removed custom image was unexpectedly replaced.');
