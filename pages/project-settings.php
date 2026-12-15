@@ -29,13 +29,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $settings = $result['state'];
     $errorKey = $result['error_key'];
     if ($result['ok']) {
-        $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
-        if (!is_string($requestPath) || $requestPath === '' || $requestPath[0] !== '/') {
-            $requestPath = $module->getUrl('pages/project-settings.php');
-        }
-        $redirectParameters = $_GET;
-        $redirectParameters['sigwm_settings_saved'] = '1';
-        header('Location: ' . $requestPath . '?' . http_build_query($redirectParameters), true, 303);
+        $redirectUrl = $module->getUrl('pages/project-settings.php?sigwm_settings_saved=1');
+        header('Location: ' . $redirectUrl, true, 303);
         exit;
     }
     $saved = false;
